@@ -5,6 +5,7 @@ local replacements = require('render-markdown.lib.replacements')
 ---@class render.md.Decorator
 ---@field private buf integer
 ---@field private timer uv.uv_timer_t
+---@field private pending? fun()
 ---@field private marks render.md.Extmark[]
 ---@field private generated render.md.Extmark[]
 ---@field private tick integer?
@@ -18,6 +19,7 @@ function Decorator.new(buf)
     local self = setmetatable({}, Decorator)
     self.buf = buf
     self.timer = assert(compat.uv.new_timer())
+    self.pending = nil
     self.marks = {}
     self.generated = {}
     self.tick = nil
@@ -101,8 +103,19 @@ function Decorator:schedule(debounce, ms, callback)
     end
     if not self.timer:is_active() then
         vim.schedule(callback)
+    else
+        -- run the latest update skipped while debouncing, otherwise it is lost
+        self.pending = callback
     end
-    self.timer:start(ms, 0, function() end)
+    self.timer:start(ms, 0, function()
+        local pending = self.pending
+        self.pending = nil
+        if pending then
+            vim.schedule(function()
+                self:schedule(debounce, ms, pending)
+            end)
+        end
+    end)
 end
 
 ---@private

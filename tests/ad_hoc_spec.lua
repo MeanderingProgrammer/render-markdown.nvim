@@ -90,4 +90,16 @@ describe('ad hoc', function()
         marks:add({ 0, 0 }, { 0, 16 }, util.conceal())
         util.assert_view(marks, { '' })
     end)
+
+    it('update skipped while debouncing', function()
+        util.setup.text({ '# Heading' })
+        -- the first edit renders and starts the debounce, the second arrives during it
+        for _, line in ipairs({ '## Heading', '### Heading' }) do
+            vim.api.nvim_buf_set_lines(0, 0, -1, false, { line })
+            vim.api.nvim_exec_autocmds('TextChanged', { buffer = 0 })
+            vim.wait(20)
+        end
+        vim.wait(200)
+        util.assert_screen({ '󰫎   󰲥 Heading' })
+    end)
 end)
