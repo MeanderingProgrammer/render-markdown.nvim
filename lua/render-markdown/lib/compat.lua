@@ -20,10 +20,17 @@ function M.fix_lsp_window(buf, win, extmarks)
     local env = require('render-markdown.lib.env')
     local str = require('render-markdown.lib.str')
 
-    -- account for conceal lines marks allowing us to reduce window height
+    -- account for marks changing the number of lines being rendered
     local height = vim.api.nvim_win_text_height(win, {}).all ---@type integer
     for _, extmark in ipairs(extmarks) do
-        if extmark:get().opts.conceal_lines then
+        local mark = extmark:get()
+        if mark.replace then
+            height = height + #mark.replace
+        end
+        if mark.opts.virt_lines then
+            height = height + #mark.opts.virt_lines
+        end
+        if mark.opts.conceal_lines then
             height = height - 1
         end
     end
