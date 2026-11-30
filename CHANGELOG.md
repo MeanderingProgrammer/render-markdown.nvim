@@ -11,6 +11,8 @@
 - prefix link kind [c1f257f](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/c1f257fdbc7641d3a14f6ce12152e456df561d2a)
 - add replace latex position [#718](https://github.com/MeanderingProgrammer/render-markdown.nvim/pull/718)
 - configurable border priority [adc0868](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/adc086861a246b66d5243757ef36593bc169c901)
+- continue showing setext underline [#724](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/724)
+  [a67f826](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/a67f826164c38c836fc6060f32b275c4c43317a7)
 
 ### Bug Fixes
 
