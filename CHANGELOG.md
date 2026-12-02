@@ -2,6 +2,8 @@
 
 ## Pre-release
 
+## 8.15.0 (2026-12-01)
+
 ### Features
 
 - add optional buf arg to get API [82918ef](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/82918efec990b831135d23626ed9486e895c5265)
@@ -24,6 +26,8 @@
   [6a94bfa](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/6a94bfa9747b8b6465d300968049c7c7f69bcd7d)
 - do not debounce forced events [9c235be](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/9c235bedc4f96145e63fcad5b78cd78bce8822c4)
 - build table prefixes when wrapping is disabled [#722](https://github.com/MeanderingProgrammer/render-markdown.nvim/pull/722)
+- account for virtual lines added when adjusting LSP window size [#720](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/720)
+  [54380ca](https://github.com/MeanderingProgrammer/render-markdown.nvim/commit/54380ca2a56c2b4d87e6225bcbd4acc9e2411392)
 
 ### Collaborator Shoutouts
 
