@@ -206,8 +206,8 @@ end
 function Updater:hide(extmark, range)
     local mark = extmark:get()
 
-    -- virtual row -> no editable screen cells -> must hide
-    if mark.replace then
+    -- virtual row -> no editable screen cells -> must hide, unless disabled
+    if mark.replace and self.config.anti_conceal.replaced_rows then
         local row = env.row.get(self.buf, self.win)
         if row and row == mark.start_row then
             return true

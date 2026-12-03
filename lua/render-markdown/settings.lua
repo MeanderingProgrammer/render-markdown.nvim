@@ -9,6 +9,7 @@ M.anti_conceal = {}
 ---@field disabled_modes render.md.Modes
 ---@field above integer
 ---@field below integer
+---@field replaced_rows boolean
 ---@field ignore render.md.conceal.Ignore
 
 ---@alias render.md.conceal.Ignore table<render.md.Element, render.md.Modes>
@@ -45,6 +46,10 @@ M.anti_conceal.default = {
     above = 0,
     -- Number of lines below cursor to show.
     below = 0,
+    -- Show the text of the cursor line when virtual lines replace it, like a wrapped
+    -- table row, which otherwise has no cells for the cursor. Disable it only while
+    -- the cursor is hidden.
+    replaced_rows = true,
     -- Which elements to always show, ignoring anti conceal behavior. Values can either be
     -- booleans to fix the behavior or string lists representing modes where anti conceal
     -- behavior will be ignored. Valid values are:
@@ -82,6 +87,7 @@ function M.anti_conceal.schema()
             disabled_modes = modes,
             above = { type = 'number' },
             below = { type = 'number' },
+            replaced_rows = { type = 'boolean' },
             ignore = { map = { { enum = M.anti_conceal.element }, modes } },
         },
     }

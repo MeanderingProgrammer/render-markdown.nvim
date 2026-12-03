@@ -323,6 +323,10 @@ Default Configuration ~
             above = 0,
             -- Number of lines below cursor to show.
             below = 0,
+            -- Show the text of the cursor line when virtual lines replace it, like a wrapped
+            -- table row, which otherwise has no cells for the cursor. Disable it only while
+            -- the cursor is hidden.
+            replaced_rows = true,
             -- Which elements to always show, ignoring anti conceal behavior. Values can either be
             -- booleans to fix the behavior or string lists representing modes where anti conceal
             -- behavior will be ignored. Valid values are:
