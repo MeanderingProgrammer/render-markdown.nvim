@@ -48,6 +48,7 @@
 ---@field disabled_modes? render.md.Modes
 ---@field above? integer
 ---@field below? integer
+---@field replaced_rows? boolean
 ---@field ignore? render.md.conceal.Ignore
 
 ---@class (exact) render.md.base.UserConfig

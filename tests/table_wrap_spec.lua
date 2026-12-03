@@ -415,6 +415,15 @@ describe('table wrapping', function()
         util.assert_screen(mixed_rendered)
     end)
 
+    it('cursor on wrapped row without replaced rows', function()
+        util.setup.text(mixed, {
+            anti_conceal = { enabled = false, replaced_rows = false },
+            pipe_table = { cell = 'trimmed' },
+        })
+        util.set_row(6)
+        util.assert_screen(mixed_rendered)
+    end)
+
     it('cursor on wrapped row with nowrap', function()
         vim.o.wrap = false
         util.setup.text(mixed, { pipe_table = { cell = 'trimmed' } })
