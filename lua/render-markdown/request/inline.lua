@@ -1,4 +1,7 @@
+local compat = require('render-markdown.lib.compat')
 local str = require('render-markdown.lib.str')
+
+local own_ns = vim.api.nvim_create_namespace('render-markdown.nvim')
 
 ---@class render.md.request.inline.Value
 ---@field col integer
@@ -9,10 +12,24 @@ local str = require('render-markdown.lib.str')
 local Inline = {}
 Inline.__index = Inline
 
+---@param view render.md.request.View
 ---@return render.md.request.Inline
-function Inline.new()
+function Inline.new(view)
     local self = setmetatable({}, Inline)
     self.values = {}
+    if compat.has_10 then
+        local opts = { details = true, type = 'virt_text' }
+        view:extmarks(-1, opts, function(row, col, details)
+            if
+                details.ns_id ~= own_ns
+                and not details.invalid
+                and details.virt_text_pos == 'inline'
+                and details.virt_text
+            then
+                self:add(row, { col = col, line = details.virt_text })
+            end
+        end)
+    end
     return self
 end
 
@@ -30,10 +47,11 @@ function Inline:add(row, value)
 end
 
 ---@param body render.md.node.Body
+---@param include_end? boolean
 ---@return integer
-function Inline:width(body)
+function Inline:width(body, include_end)
     local result = 0
-    for _, value in ipairs(self:get(body)) do
+    for _, value in ipairs(self:get(body, include_end)) do
         result = result + str.line_width(value.line)
     end
     return result

@@ -351,4 +351,93 @@ describe('table', function()
             '└───────────┴───────────┘',
         })
     end)
+
+    it('external inline extmarks', function()
+        local ui = require('render-markdown.core.ui')
+        local ns = vim.api.nvim_create_namespace('other-plugin')
+        local ext_lines = {
+            '',
+            '| Heading | Value |',
+            '| ------- | ----- |',
+            '| Word    | 1     |',
+            '| Other   | 2     |',
+        }
+        util.setup.text(ext_lines)
+        local buf = vim.api.nvim_get_current_buf()
+        local win = vim.api.nvim_get_current_win()
+        vim.api.nvim_buf_set_extmark(buf, ns, 3, 2, {
+            virt_text = { { '[[', 'LspInlayHint' } },
+            virt_text_pos = 'inline',
+        })
+        vim.api.nvim_buf_set_extmark(buf, ns, 3, 6, {
+            virt_text = { { ']]', 'LspInlayHint' } },
+            virt_text_pos = 'inline',
+        })
+        ui.update(buf, win, 'test', true)
+        vim.wait(0)
+        local expected = {
+            '┌─────────────┬───────┐',
+            '│ Heading     │ Value │',
+            '├─────────────┼───────┤',
+            '│ [[Word]]    │ 1     │',
+            '│ Other       │ 2     │',
+            '└─────────────┴───────┘',
+        }
+        util.assert_screen(expected)
+
+        -- re-rendering does not double-count render-markdown's own extmarks
+        ui.update(buf, win, 'test', true)
+        vim.wait(0)
+        util.assert_screen(expected)
+
+        -- trimmed cells also account for inline extmarks
+        util.setup.text(ext_lines, { pipe_table = { cell = 'trimmed' } })
+        buf = vim.api.nvim_get_current_buf()
+        win = vim.api.nvim_get_current_win()
+        vim.api.nvim_buf_set_extmark(buf, ns, 3, 2, {
+            virt_text = { { '[[', 'LspInlayHint' } },
+            virt_text_pos = 'inline',
+        })
+        vim.api.nvim_buf_set_extmark(buf, ns, 3, 6, {
+            virt_text = { { ']]', 'LspInlayHint' } },
+            virt_text_pos = 'inline',
+        })
+        ui.update(buf, win, 'test', true)
+        vim.wait(0)
+        util.assert_screen({
+            '┌──────────┬───────┐',
+            '│ Heading  │ Value │',
+            '├──────────┼───────┤',
+            '│ [[Word]] │ 1     │',
+            '│ Other    │ 2     │',
+            '└──────────┴───────┘',
+        })
+
+        -- tight cell with inline extmark right at cell end
+        util.setup.text({
+            '',
+            '| Heading | Value |',
+            '| ------- | ----- |',
+            '|Word|1|',
+        })
+        buf = vim.api.nvim_get_current_buf()
+        win = vim.api.nvim_get_current_win()
+        vim.api.nvim_buf_set_extmark(buf, ns, 3, 1, {
+            virt_text = { { '[[', 'LspInlayHint' } },
+            virt_text_pos = 'inline',
+        })
+        vim.api.nvim_buf_set_extmark(buf, ns, 3, 5, {
+            virt_text = { { ']]', 'LspInlayHint' } },
+            virt_text_pos = 'inline',
+        })
+        ui.update(buf, win, 'test', true)
+        vim.wait(0)
+        util.assert_screen({
+            '┌──────────┬───────┐',
+            '│ Heading  │ Value │',
+            '├──────────┼───────┤',
+            '│ [[Word ]]│ 1     │',
+            '└──────────┴───────┘',
+        })
+    end)
 end)

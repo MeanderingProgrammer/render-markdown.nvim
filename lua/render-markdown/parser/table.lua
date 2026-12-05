@@ -276,7 +276,7 @@ function Parser:row(node, num_cols)
         local end_col = parts.pipes[i + 1].start_col
         local width = (end_col - start_col)
             - (cell.end_col - cell.start_col)
-            + self.context:width(cell)
+            + self.context:width(cell, true)
             + self.config.cell_offset({ node = cell:get() })
         assert(width >= 0, 'invalid table layout')
         cells[#cells + 1] = {
