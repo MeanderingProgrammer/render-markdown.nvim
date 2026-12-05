@@ -90,4 +90,32 @@ function View:query(root, query, callback)
     end
 end
 
+---@param ns integer
+---@param opts vim.api.keyset.get_extmarks
+---@param callback fun(row: integer, col: integer, details: vim.api.keyset.extmark_details)
+function View:extmarks(ns, opts, callback)
+    local line_count = vim.api.nvim_buf_line_count(self.buf)
+    if line_count == 0 then
+        return
+    end
+    for _, range in ipairs(self.ranges) do
+        local start_row = range[1]
+        local stop_row = math.min(range[2] - 1, line_count - 1)
+        if start_row <= stop_row then
+            local marks = vim.api.nvim_buf_get_extmarks(
+                self.buf,
+                ns,
+                { start_row, 0 },
+                { stop_row, -1 },
+                opts
+            )
+            for _, mark in ipairs(marks) do
+                if mark[4] then
+                    callback(mark[2], mark[3], mark[4])
+                end
+            end
+        end
+    end
+end
+
 return View

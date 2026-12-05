@@ -31,20 +31,21 @@ function Context.new(buf, win, config, view)
     self.conceal = require('render-markdown.request.conceal').new(self)
     self.highlights =
         require('render-markdown.request.highlights').new(buf, view)
-    self.inline = require('render-markdown.request.inline').new()
+    self.inline = require('render-markdown.request.inline').new(view)
     self.latex = require('render-markdown.request.latex').new()
     self.used = require('render-markdown.request.used').new()
     return self
 end
 
 ---@param body? render.md.node.Body
+---@param include_end? boolean
 ---@return integer
-function Context:width(body)
+function Context:width(body, include_end)
     if not body then
         return 0
     end
     return str.width(body.text)
-        + self.inline:width(body)
+        + self.inline:width(body, include_end)
         - self.conceal:get(body)
 end
 

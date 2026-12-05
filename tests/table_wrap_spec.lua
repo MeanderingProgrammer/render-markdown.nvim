@@ -516,4 +516,79 @@ describe('table wrapping', function()
             'AFTER',
         })
     end)
+
+    it('external inline extmarks', function()
+        vim.o.columns = 24
+        local ui = require('render-markdown.core.ui')
+        local ns = vim.api.nvim_create_namespace('other-plugin')
+        util.setup.text({
+            'BEFORE',
+            '',
+            '| Heading | Value |',
+            '| ------- | ----- |',
+            '| Word another | 1 |',
+            '| Other | 2 |',
+            '',
+            'AFTER',
+        }, { pipe_table = { cell = 'trimmed' } })
+        local buf = vim.api.nvim_get_current_buf()
+        local win = vim.api.nvim_get_current_win()
+        vim.api.nvim_buf_set_extmark(buf, ns, 4, 2, {
+            virt_text = { { '[[', 'LspInlayHint' } },
+            virt_text_pos = 'inline',
+        })
+        vim.api.nvim_buf_set_extmark(buf, ns, 4, 6, {
+            virt_text = { { ']]', 'LspInlayHint' } },
+            virt_text_pos = 'inline',
+        })
+        ui.update(buf, win, 'test', true)
+        vim.wait(0)
+        local expected = {
+            'BEFORE',
+            '┌──────────────┬───────┐',
+            '│ Heading      │ Value │',
+            '├──────────────┼───────┤',
+            '│ [[Word]]     │ 1     │',
+            '│ another      │       │',
+            '│ Other        │ 2     │',
+            '└──────────────┴───────┘',
+            'AFTER',
+        }
+        util.assert_screen(expected)
+
+        -- verify highlight from external inline extmark is preserved
+        local marks = vim.api.nvim_buf_get_extmarks(buf, ui.ns, 0, -1, {
+            details = true,
+        })
+        local found_open, found_close = false, false
+        for _, mark in ipairs(marks) do
+            local details = mark[4]
+            if details and details.virt_lines then
+                for _, line in ipairs(details.virt_lines) do
+                    for _, chunk in ipairs(line) do
+                        local hl = type(chunk[2]) == 'table' and chunk[2]
+                            or { chunk[2] }
+                        if
+                            chunk[1] == '[['
+                            and vim.tbl_contains(hl, 'LspInlayHint')
+                        then
+                            found_open = true
+                        elseif
+                            chunk[1] == ']]'
+                            and vim.tbl_contains(hl, 'LspInlayHint')
+                        then
+                            found_close = true
+                        end
+                    end
+                end
+            end
+        end
+        assert.is_true(found_open)
+        assert.is_true(found_close)
+
+        -- re-rendering does not duplicate extmarks or alter output
+        ui.update(buf, win, 'test', true)
+        vim.wait(0)
+        util.assert_screen(expected)
+    end)
 end)
