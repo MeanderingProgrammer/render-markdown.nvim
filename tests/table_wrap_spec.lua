@@ -482,6 +482,38 @@ describe('table wrapping', function()
         })
     end)
 
+    it('wide glyph in a narrow column', function()
+        vim.o.columns = 18
+        util.setup.text({
+            'BEFORE',
+            '',
+            '| alpha | bravo | charlie | 名 |',
+            '| ----- | ----- | ------- | -- |',
+            '| one   | two   | three   | あ |',
+            '',
+            'AFTER',
+        })
+        util.assert_screen({
+            'BEFORE',
+            '┌───┬───┬───┬────┐',
+            '│ a │ b │ c │ 名 │',
+            '│ l │ r │ h │    │',
+            '│ p │ a │ a │    │',
+            '│ h │ v │ r │    │',
+            '│ a │ o │ l │    │',
+            '│   │   │ i │    │',
+            '│   │   │ e │    │',
+            '├───┼───┼───┼────┤',
+            '│ o │ t │ t │ あ │',
+            '│ n │ w │ h │    │',
+            '│ e │ o │ r │    │',
+            '│   │   │ e │    │',
+            '│   │   │ e │    │',
+            '└───┴───┴───┴────┘',
+            'AFTER',
+        })
+    end)
+
     it('raw cells', function()
         vim.o.wrap = false
         util.setup.text(mixed, { pipe_table = { cell = 'raw' } })

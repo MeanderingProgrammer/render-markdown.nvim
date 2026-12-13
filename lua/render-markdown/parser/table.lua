@@ -364,32 +364,33 @@ function Parser.allocate(desired, minimum, budget)
         return nil
     end
 
-    local locked = {} ---@type table<integer, true>
-    local free = #desired
-    local share = math.floor(budget / free)
-    local changed = true
-    while changed do
-        changed = false
-        for i = 1, #desired do
-            if not locked[i] and desired[i] <= share then
-                locked[i] = true
-                budget = budget - desired[i]
-                free = free - 1
-                changed = true
-            end
+    ---@param cap integer
+    ---@return integer[], integer
+    local function fill(cap)
+        local widths = {} ---@type integer[]
+        local total = 0
+        for i, width in ipairs(desired) do
+            widths[i] = math.max(minimum[i], math.min(width, cap))
+            total = total + widths[i]
         end
-        share = math.floor(budget / free)
+        return widths, total
     end
 
-    local widths = {} ---@type integer[]
+    -- raise a shared cap as far as the budget allows, every column stays
+    -- within its minimum and desired width
+    local cap = 0
+    while select(2, fill(cap + 1)) <= budget do
+        cap = cap + 1
+    end
+    local widths, total = fill(cap)
+
+    -- share any leftover budget with columns that can still grow
+    budget = budget - total
     for i, width in ipairs(desired) do
-        widths[i] = locked[i] and width or share
-    end
-
-    -- share any leftover budget arbitrarily
-    budget = budget - (free * share)
-    for i = 1, budget do
-        widths[i] = widths[i] + 1
+        if budget > 0 and widths[i] < width then
+            widths[i] = widths[i] + 1
+            budget = budget - 1
+        end
     end
 
     return widths
