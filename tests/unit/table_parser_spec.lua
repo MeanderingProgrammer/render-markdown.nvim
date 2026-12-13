@@ -24,6 +24,16 @@ describe('table parser', function()
         assert.same(nil, Parser.allocate({ 8, 20, 60 }, { 4, 4, 4 }, 11))
     end)
 
+    it('never allocates less than the minimum width', function()
+        local desired, minimum = { 7, 7, 9, 4 }, { 3, 3, 3, 4 }
+        assert.same({ 3, 3, 3, 4 }, Parser.allocate(desired, minimum, 13))
+        assert.same({ 4, 3, 3, 4 }, Parser.allocate(desired, minimum, 14))
+        assert.same({ 4, 4, 3, 4 }, Parser.allocate(desired, minimum, 15))
+        assert.same({ 4, 4, 4, 4 }, Parser.allocate(desired, minimum, 16))
+        assert.same({ 3, 10 }, Parser.allocate({ 3, 10 }, { 1, 10 }, 13))
+        assert.same({ 2, 10 }, Parser.allocate({ 3, 10 }, { 1, 10 }, 12))
+    end)
+
     it('breaks at word and token without losing highlights', function()
         local units = Parser.units({
             { 'abc def ', 'Normal' },
