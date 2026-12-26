@@ -365,7 +365,7 @@ end
 ---@return vim.api.keyset.set_extmark
 function M.code.padding(kind, spaces)
     return M.padding(spaces, {
-        priority = kind == 'inline' and 0 or nil,
+        priority = kind == 'inline' and 10 or nil,
         highlight = kind == 'inline' and 'RmCodeInline' or 'RmCode',
     })
 end

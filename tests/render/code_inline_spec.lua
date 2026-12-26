@@ -41,4 +41,18 @@ describe('inline code', function()
         marks:add({ 0, 0 }, { 0, 4 }, util.highlight('code'))
         util.assert_view(marks, { '' })
     end)
+
+    it('padding with indent', function()
+        local lines = { '## Heading 2' }
+        local screen = { '󰫎 ▎  󰲣 Heading 2' }
+        for _ = 1, 5 do
+            lines[#lines + 1] = '`code`'
+            screen[#screen + 1] = '  ▎   code'
+        end
+        util.setup.text(lines, {
+            code = { inline_pad = 2 },
+            indent = { enabled = true },
+        })
+        util.assert_screen(screen)
+    end)
 end)

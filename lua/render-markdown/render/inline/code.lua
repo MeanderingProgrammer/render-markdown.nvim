@@ -51,7 +51,8 @@ function Render:padding(highlight, left)
         local row = left and self.node.start_row or self.node.end_row
         local col = left and self.node.start_col or self.node.end_col
         self.marks:add(self.config, true, row, col, {
-            priority = 0,
+            -- higher than section indents so they are not split up
+            priority = 10,
             virt_text = line:get(),
             virt_text_pos = 'inline',
         })
