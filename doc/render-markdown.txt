@@ -1,5 +1,5 @@
 *render-markdown.txt*                       Improve viewing Markdown in Neovim
-                             For NVIM v0.12.6    Last change: 2026 December 01
+                             For NVIM v0.13.0    Last change: 2026 December 26
 
 ==============================================================================
 Table of Contents                          *render-markdown-table-of-contents*

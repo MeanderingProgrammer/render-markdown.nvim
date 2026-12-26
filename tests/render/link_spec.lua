@@ -2,38 +2,7 @@
 
 local util = require('tests.util')
 
-describe('ad hoc', function()
-    it('setext', function()
-        util.setup.text({
-            'Heading 2 Line 1',
-            'Heading 2 Line 2',
-            '---',
-        })
-        local marks = util.marks()
-        marks:add(0, 0, util.heading.sign(2))
-        marks:add(0, 0, {
-            virt_text = { { '󰲣 ', 'RmH2:RmH2Bg' } },
-            virt_text_pos = 'inline',
-        })
-        marks:add({ 0, 1 }, { 0, 0 }, util.heading.bg(2))
-        marks:add(1, 0, {
-            virt_text = { { '  ', 'RmH2:RmH2Bg' } },
-            virt_text_pos = 'inline',
-        })
-        marks:add({ 1, 2 }, { 0, 0 }, util.heading.bg(2))
-        marks:add(2, 0, {
-            virt_text = { { '  ', 'RmH2:RmH2Bg' } },
-            virt_text_pos = 'inline',
-        })
-        marks:add({ 2, 2 }, { 0, 3 }, util.conceal())
-        marks:add({ 2, 2 }, { 0, 3 }, util.conceal_lines())
-        marks:add({ 2, 3 }, { 0, 0 }, util.heading.bg(2))
-        util.assert_view(marks, {
-            '󰫎 󰲣 Heading 2 Line 1',
-            '    Heading 2 Line 2',
-        })
-    end)
-
+describe('link', function()
     it('shortcut', function()
         util.setup.text({ '[Normal Shortcut]' })
         local marks = util.marks()
@@ -82,12 +51,5 @@ describe('ad hoc', function()
         local marks = util.marks()
         marks:add(0, 0, util.link('youtube'))
         util.assert_view(marks, { '󰗃 Youtube Link' })
-    end)
-
-    it('html comment', function()
-        util.setup.text({ '<!-- comment -->' })
-        local marks = util.marks()
-        marks:add({ 0, 0 }, { 0, 16 }, util.conceal())
-        util.assert_view(marks, { '' })
     end)
 end)
