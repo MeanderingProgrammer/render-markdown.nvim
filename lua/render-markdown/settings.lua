@@ -1065,6 +1065,8 @@ M.indent = {}
 ---@field icon string
 ---@field priority integer
 ---@field highlight string|string[]
+---@field outer_icon? string
+---@field outer_highlight string|string[]
 
 ---@type render.md.indent.Config
 M.indent.default = {
@@ -1089,6 +1091,10 @@ M.indent.default = {
     -- Applied to icon.
     -- Can also be a list of highlights evaluated by `clamp(value, level)`.
     highlight = 'RenderMarkdownIndent',
+    -- Replaces icon for all levels except the innermost one, uses icon if not set.
+    outer_icon = nil,
+    -- Applied to outer_icon, only used if it is set, supports the same values as highlight.
+    outer_highlight = 'RenderMarkdownIndent',
 }
 
 ---@return render.md.Schema
@@ -1100,6 +1106,10 @@ function M.indent.schema()
         icon = { type = 'string' },
         priority = { type = 'number' },
         highlight = {
+            union = { { list = { type = 'string' } }, { type = 'string' } },
+        },
+        outer_icon = { optional = true, type = 'string' },
+        outer_highlight = {
             union = { { list = { type = 'string' } }, { type = 'string' } },
         },
     })

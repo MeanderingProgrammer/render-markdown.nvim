@@ -37,15 +37,45 @@ function Render:run()
     local start_row = math.max(self.node.start_row + self:start_below(), 0)
     local end_row = self.node.end_row - 1 - self:end_above()
     -- each level stacks inline marks so we only add changes in level
-    local line = self:indent():line(false, self.data.level_change):get()
+    local level_change = self.data.level_change
+    local outer = self.config.outer_icon
+    local line = self:indent():line(false, level_change)
+    local above, nested = line, line
+    local nested_row = end_row + 1
+    if outer then
+        above = self:indent():line(false, level_change, '')
+        nested = self:indent():line(false, level_change, outer)
+        nested_row = self:nested_row()
+    end
     for row = start_row, end_row do
+        local current = line
+        if row < self.node.start_row then
+            current = above
+        elseif row >= nested_row then
+            current = nested
+        end
         self.marks:add(self.config, 'indent', row, 0, {
             -- marks in the same position are ordered by priority
             priority = self.config.priority + self.data.level,
-            virt_text = line,
+            virt_text = current:get(),
             virt_text_pos = 'inline',
         })
     end
+end
+
+---@private
+---@return integer
+function Render:nested_row()
+    -- nested sections are always last, include empty lines above the first one
+    local nested = self.node:child('section')
+    if not nested then
+        return self.node.end_row
+    end
+    local by = nested.start_row - self.node.start_row
+    while self:empty('first', by - 1) do
+        by = by - 1
+    end
+    return self.node.start_row + by
 end
 
 ---@private

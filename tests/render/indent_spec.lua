@@ -194,4 +194,105 @@ describe('indent', function()
         marks:add(row:get(0), 0, inline(3, 'Three'))
         util.assert_marks(marks:get())
     end)
+
+    local nested = {
+        '## Heading 2',
+        '',
+        'Foo',
+        '',
+        '### Heading 3',
+        '',
+        '',
+        '##### Heading 5',
+        '',
+        '| Foo | Bar |',
+        '| --- | --- |',
+        '',
+        '## Heading 2',
+        '### Heading 3',
+        'Bar',
+    }
+
+    it('with outer_icon', function()
+        util.setup.text(nested, {
+            indent = { enabled = true, outer_icon = '┊' },
+        })
+
+        util.assert_screen({
+            '󰫎 ▎  󰲣 Heading 2',
+            '  ▎',
+            '  ▎ Foo',
+            '  ┊',
+            '󰫎 ┊ ▎   󰲥 Heading 3',
+            '  ┊ ┊',
+            '  ┊ ┊',
+            '󰫎 ┊ ┊   ▎     󰲩 Heading 5',
+            '  ┊ ┊   ▎',
+            '  ┊ ┊   ▎ ┌─────┬─────┐',
+            '  ┊ ┊   ▎ │ Foo │ Bar │',
+            '  ┊ ┊   ▎ ├─────┼─────┤',
+            '',
+            '󰫎 ▎  󰲣 Heading 2',
+            '󰫎 ┊ ▎   󰲥 Heading 3',
+            '  ┊ ▎ Bar',
+        })
+    end)
+
+    it('with outer_icon & skip_heading', function()
+        util.setup.text(nested, {
+            indent = {
+                enabled = true,
+                skip_heading = true,
+                outer_icon = '┊',
+            },
+        })
+
+        util.assert_screen({
+            '󰫎  󰲣 Heading 2',
+            '',
+            '  ▎ Foo',
+            '  ┊',
+            '󰫎 ┊   󰲥 Heading 3',
+            '  ┊',
+            '  ┊ ┊',
+            '󰫎 ┊ ┊     󰲩 Heading 5',
+            '  ┊ ┊',
+            '  ┊ ┊   ▎ ┌─────┬─────┐',
+            '  ┊ ┊   ▎ │ Foo │ Bar │',
+            '  ┊ ┊   ▎ ├─────┼─────┤',
+            '',
+            '󰫎  󰲣 Heading 2',
+            '󰫎 ┊   󰲥 Heading 3',
+            '  ┊ ▎ Bar',
+        })
+    end)
+
+    it('with outer_icon & heading border', function()
+        util.setup.text(nested, {
+            heading = { border = true, width = 'block' },
+            indent = { enabled = true, outer_icon = '┊' },
+        })
+
+        util.assert_screen({
+            '󰫎 ▎  󰲣 Heading 2',
+            '  ▎ ▀▀▀▀▀▀▀▀▀▀▀▀',
+            '  ▎ Foo',
+            '  ┊   ▄▄▄▄▄▄▄▄▄▄▄▄▄',
+            '󰫎 ┊ ▎   󰲥 Heading 3',
+            '  ┊ ┊ ▀▀▀▀▀▀▀▀▀▀▀▀▀',
+            '  ┊ ┊     ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄',
+            '󰫎 ┊ ┊   ▎     󰲩 Heading 5',
+            '  ┊ ┊   ▎ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀',
+            '  ┊ ┊   ▎ ┌─────┬─────┐',
+            '  ┊ ┊   ▎ │ Foo │ Bar │',
+            '  ┊ ┊   ▎ ├─────┼─────┤',
+            '    ▄▄▄▄▄▄▄▄▄▄▄▄',
+            '󰫎 ▎  󰲣 Heading 2',
+            '  ▎ ▀▀▀▀▀▀▀▀▀▀▀▀',
+            '  ┊ ▎ ▄▄▄▄▄▄▄▄▄▄▄▄▄',
+            '󰫎 ┊ ▎   󰲥 Heading 3',
+            '  ┊ ▎ ▀▀▀▀▀▀▀▀▀▀▀▀▀',
+            '  ┊ ▎ Bar',
+        })
+    end)
 end)

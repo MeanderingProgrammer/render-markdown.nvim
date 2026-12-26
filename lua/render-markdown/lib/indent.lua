@@ -21,8 +21,9 @@ end
 
 ---@param virtual boolean
 ---@param level? integer
+---@param replace? string used instead of icon for the current section
 ---@return render.md.Line
-function Indent:line(virtual, level)
+function Indent:line(virtual, level, replace)
     -- virtual lines contain all levels, others only the change in level
     local last ---@type integer
     if virtual then
@@ -32,9 +33,23 @@ function Indent:line(virtual, level)
         assert(level, 'level must be known for non-virtual lines')
         last = self.node:level(false)
     end
+    local outer = self.config.outer_icon
+    local current = outer and self.node:level(virtual)
+    local levels = {} ---@type table<integer, boolean>
+    if outer and virtual then
+        levels = self.node:levels()
+    end
     local line = self.context.config:line()
     for i = last - level + 1, last do
         local icon, highlight = self.config.icon, self.config.highlight
+        if outer and i ~= current then
+            -- heading levels can be skipped, those have no section
+            icon = levels[i] and outer or ''
+            highlight = self.config.outer_highlight
+        elseif replace then
+            icon = replace
+            highlight = self.config.outer_highlight
+        end
         line:text(icon, list.clamp(highlight, i))
         line:pad(self.config.per_level - str.width(icon))
     end

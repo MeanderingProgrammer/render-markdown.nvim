@@ -196,6 +196,8 @@
 ---@field icon? string
 ---@field priority? integer
 ---@field highlight? string|string[]
+---@field outer_icon? string
+---@field outer_highlight? string|string[]
 
 ---@alias render.md.injection.UserConfigs table<string, render.md.injection.UserConfig>
 

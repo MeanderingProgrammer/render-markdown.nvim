@@ -91,6 +91,17 @@ function Node:sections()
     return result
 end
 
+---@return table<integer, boolean>
+function Node:levels()
+    local result = {} ---@type table<integer, boolean>
+    local section = self:parent('section')
+    while section do
+        result[section:level(false)] = true
+        section = section:parent('section')
+    end
+    return result
+end
+
 ---@param parent boolean
 ---@return integer
 function Node:level(parent)
