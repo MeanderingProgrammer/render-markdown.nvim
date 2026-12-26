@@ -1,3 +1,4 @@
+local list = require('render-markdown.lib.list')
 local str = require('render-markdown.lib.str')
 
 ---@class render.md.Indent
@@ -22,22 +23,20 @@ end
 ---@param level? integer
 ---@return render.md.Line
 function Indent:line(virtual, level)
+    -- virtual lines contain all levels, others only the change in level
+    local last ---@type integer
     if virtual then
         level = self:level(level)
+        last = self.config.skip_level + level
     else
         assert(level, 'level must be known for non-virtual lines')
+        last = self.node:level(false)
     end
     local line = self.context.config:line()
-    if level > 0 then
-        local icon_width = str.width(self.config.icon)
-        if icon_width == 0 then
-            line:pad(self.config.per_level * level)
-        else
-            for _ = 1, level do
-                line:text(self.config.icon, self.config.highlight)
-                line:pad(self.config.per_level - icon_width)
-            end
-        end
+    for i = last - level + 1, last do
+        local icon, highlight = self.config.icon, self.config.highlight
+        line:text(icon, list.clamp(highlight, i))
+        line:pad(self.config.per_level - str.width(icon))
     end
     return line
 end

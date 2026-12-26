@@ -926,9 +926,10 @@ require('render-markdown').setup({
         skip_heading = false,
         -- Prefix added when indenting, one per level.
         icon = '▎',
-        -- Priority to assign to extmarks.
+        -- Priority to assign to extmarks, heading level is added to keep levels in order.
         priority = 0,
         -- Applied to icon.
+        -- Can also be a list of highlights evaluated by `clamp(value, level)`.
         highlight = 'RenderMarkdownIndent',
     },
     html = {
@@ -1753,9 +1754,10 @@ require('render-markdown').setup({
         skip_heading = false,
         -- Prefix added when indenting, one per level.
         icon = '▎',
-        -- Priority to assign to extmarks.
+        -- Priority to assign to extmarks, heading level is added to keep levels in order.
         priority = 0,
         -- Applied to icon.
+        -- Can also be a list of highlights evaluated by `clamp(value, level)`.
         highlight = 'RenderMarkdownIndent',
     },
 })

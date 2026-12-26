@@ -1064,7 +1064,7 @@ M.indent = {}
 ---@field skip_heading boolean
 ---@field icon string
 ---@field priority integer
----@field highlight string
+---@field highlight string|string[]
 
 ---@type render.md.indent.Config
 M.indent.default = {
@@ -1084,9 +1084,10 @@ M.indent.default = {
     skip_heading = false,
     -- Prefix added when indenting, one per level.
     icon = '▎',
-    -- Priority to assign to extmarks.
+    -- Priority to assign to extmarks, heading level is added to keep levels in order.
     priority = 0,
     -- Applied to icon.
+    -- Can also be a list of highlights evaluated by `clamp(value, level)`.
     highlight = 'RenderMarkdownIndent',
 }
 
@@ -1098,7 +1099,9 @@ function M.indent.schema()
         skip_heading = { type = 'boolean' },
         icon = { type = 'string' },
         priority = { type = 'number' },
-        highlight = { type = 'string' },
+        highlight = {
+            union = { { list = { type = 'string' } }, { type = 'string' } },
+        },
     })
 end
 

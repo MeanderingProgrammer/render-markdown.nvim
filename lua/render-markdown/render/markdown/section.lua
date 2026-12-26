@@ -2,6 +2,7 @@ local Base = require('render-markdown.render.base')
 local str = require('render-markdown.lib.str')
 
 ---@class render.md.indent.Data
+---@field level integer
 ---@field level_change integer
 
 ---@class render.md.render.Section: render.md.Render
@@ -25,6 +26,7 @@ function Render:setup()
         return false
     end
     self.data = {
+        level = current_level,
         level_change = level_change,
     }
     return true
@@ -38,7 +40,8 @@ function Render:run()
     local line = self:indent():line(false, self.data.level_change):get()
     for row = start_row, end_row do
         self.marks:add(self.config, 'indent', row, 0, {
-            priority = self.config.priority,
+            -- marks in the same position are ordered by priority
+            priority = self.config.priority + self.data.level,
             virt_text = line,
             virt_text_pos = 'inline',
         })
