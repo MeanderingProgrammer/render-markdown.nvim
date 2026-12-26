@@ -364,32 +364,39 @@ function Parser.allocate(desired, minimum, budget)
         return nil
     end
 
-    local locked = {} ---@type table<integer, true>
-    local free = #desired
-    local share = math.floor(budget / free)
-    local changed = true
-    while changed do
-        changed = false
-        for i = 1, #desired do
-            if not locked[i] and desired[i] <= share then
-                locked[i] = true
-                budget = budget - desired[i]
-                free = free - 1
-                changed = true
-            end
+    -- find the largest shared width that fits within budget
+    local low = 0
+    local high = budget
+    while low < high do
+        local share = math.floor((low + high + 1) / 2)
+        local total = 0
+        for i, width in ipairs(desired) do
+            width = math.max(minimum[i], math.min(width, share))
+            total = total + width ---@type integer
         end
-        share = math.floor(budget / free)
+        if total <= budget then
+            low = share
+        else
+            high = share - 1
+        end
     end
 
+    -- allocate widths using computed shared width
     local widths = {} ---@type integer[]
     for i, width in ipairs(desired) do
-        widths[i] = locked[i] and width or share
+        widths[i] = math.max(minimum[i], math.min(width, low))
+        budget = budget - widths[i] ---@type integer
     end
 
-    -- share any leftover budget arbitrarily
-    budget = budget - (free * share)
-    for i = 1, budget do
-        widths[i] = widths[i] + 1
+    -- share any leftover budget among eligible columns
+    for i, width in ipairs(desired) do
+        if budget == 0 then
+            break
+        end
+        if widths[i] == low and widths[i] < width then
+            widths[i] = widths[i] + 1
+            budget = budget - 1
+        end
     end
 
     return widths
@@ -404,7 +411,7 @@ function Parser.wrap(units, width)
     while first <= #units do
         local last = first - 1
         local used = 0
-        local space = nil ---@type integer|nil
+        local space = nil ---@type integer?
         while last < #units and used + units[last + 1].width <= width do
             last = last + 1
             used = used + units[last].width

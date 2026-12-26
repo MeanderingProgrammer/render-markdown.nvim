@@ -14,6 +14,10 @@ describe('table parser', function()
             Parser.allocate({ 10, 10, 10 }, { 3, 3, 3 }, 11)
         )
         assert.same(
+            { 3, 3, 4 },
+            Parser.allocate({ 10, 10, 10 }, { 3, 3, 4 }, 10)
+        )
+        assert.same(
             { 4, 4, 4 },
             Parser.allocate({ 8, 20, 60 }, { 4, 4, 4 }, 12)
         )

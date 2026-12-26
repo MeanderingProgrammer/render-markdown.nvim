@@ -5,7 +5,7 @@ local M = {}
 
 -- stylua: ignore
 ---@private
----@type table<string, string|nil>
+---@type table<string, string?>
 M.superscripts = {
     [' '] = ' ', ['('] = '⁽', [')'] = '⁾',
     ['+'] = '⁺', ['-'] = '⁻', ['='] = '⁼',
