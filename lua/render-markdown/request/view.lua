@@ -5,6 +5,7 @@ local log = require('render-markdown.core.log')
 
 ---@class render.md.request.View
 ---@field private buf integer
+---@field private changedtick integer
 ---@field private ranges render.md.Range[]
 local View = {}
 View.__index = View
@@ -14,6 +15,7 @@ View.__index = View
 function View.new(buf)
     local self = setmetatable({}, View)
     self.buf = buf
+    self.changedtick = vim.api.nvim_buf_get_changedtick(buf)
     local ranges = {} ---@type render.md.Range[]
     for _, win in ipairs(env.buf.wins(buf)) do
         ranges[#ranges + 1] = env.range(buf, win, 10)
@@ -55,6 +57,12 @@ function View:overlaps(node)
     return false
 end
 
+---@return boolean
+function View:is_current()
+    return vim.api.nvim_buf_is_valid(self.buf)
+        and self.changedtick == vim.api.nvim_buf_get_changedtick(self.buf)
+end
+
 ---@param parser vim.treesitter.LanguageTree
 ---@param callback fun()
 function View:parse(parser, callback)
@@ -82,6 +90,9 @@ end
 ---@param query vim.treesitter.Query
 ---@param callback fun(id: integer, node: TSNode, data: vim.treesitter.query.TSMetadata)
 function View:query(root, query, callback)
+    if not self:is_current() then
+        return
+    end
     for _, range in ipairs(self.ranges) do
         local start, stop = range[1], range[2]
         for id, node, data in query:iter_captures(root, self.buf, start, stop) do

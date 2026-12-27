@@ -151,9 +151,17 @@ function Updater:parse(callback)
         if context then
             -- make sure injections are processed
             context.view:parse(parser, function()
+                if not context.view:is_current() then
+                    callback(nil)
+                    return
+                end
                 local Extmark = require('render-markdown.lib.extmark')
                 local handlers = require('render-markdown.core.handlers')
                 local marks = handlers.run(context, parser)
+                if not context.view:is_current() then
+                    callback(nil)
+                    return
+                end
                 callback(iter.list.map(marks, Extmark.new))
             end)
         else
