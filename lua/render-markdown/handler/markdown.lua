@@ -57,6 +57,9 @@ function M.parse(ctx)
         assert(render, ('unhandled markdown capture: %s'):format(capture))
         render:execute(context, marks, node)
     end)
+    if ctx.last then
+        require('render-markdown.render.markdown.rows').run(context, marks)
+    end
     return marks:get()
 end
 

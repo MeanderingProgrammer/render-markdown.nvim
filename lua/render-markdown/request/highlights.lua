@@ -1,14 +1,22 @@
 local interval = require('render-markdown.lib.interval')
+local foreign = require('render-markdown.lib.foreign')
+local str = require('render-markdown.lib.str')
 
 ---@class render.md.request.highlights.Line
 ---@field hidden boolean
 ---@field conceals render.md.request.highlights.Conceal[]
 ---@field groups render.md.request.highlights.Group[]
+---@field inserts render.md.request.highlights.Insert[]
 
 ---@class render.md.request.highlights.Entry
 ---@field hidden? boolean
 ---@field conceal? render.md.request.highlights.Conceal
 ---@field group? render.md.request.highlights.Group
+---@field insert? render.md.request.highlights.Insert
+
+---@class render.md.request.highlights.Insert
+---@field col integer
+---@field line render.md.mark.Line
 
 ---@class render.md.request.highlights.Conceal: render.md.Range
 ---@field replacement string
@@ -42,7 +50,12 @@ end
 ---@param entry render.md.request.highlights.Entry
 function Highlights:add(row, entry)
     if not self.lines[row] then
-        self.lines[row] = { hidden = false, conceals = {}, groups = {} }
+        self.lines[row] = {
+            hidden = false,
+            conceals = {},
+            groups = {},
+            inserts = {},
+        }
     end
     local line = self.lines[row]
     if entry.hidden then
@@ -66,6 +79,22 @@ function Highlights:add(row, entry)
             end)
         end
     end
+    if entry.insert then
+        line.inserts[#line.inserts + 1] = entry.insert
+    end
+end
+
+---Width of inline virtual text other plugins insert into body.
+---@param body render.md.node.Body
+---@return integer
+function Highlights:inserted(body)
+    local result = 0
+    for _, insert in ipairs(self:line(body.start_row).inserts) do
+        if insert.col >= body.start_col and insert.col < body.end_col then
+            result = result + str.line_width(insert.line)
+        end
+    end
+    return result
 end
 
 ---@private
@@ -77,8 +106,10 @@ function Highlights.coalesce_conceals(conceals)
     result[#result + 1] = conceals[1]
     for i = 2, #conceals do
         local conceal, last = conceals[i], result[#result]
-        if conceal[1] <= last[2] then
+        if conceal[1] < last[2] then
             last[2] = math.max(last[2], conceal[2])
+        elseif conceal[1] == last[2] then
+            last[2] = conceal[2]
             last.replacement = last.replacement .. conceal.replacement
             last.blocks = last.blocks + conceal.blocks
         else
@@ -97,7 +128,7 @@ function Highlights:line(row)
     end
     local line = self.lines[row]
     if not line then
-        line = { hidden = false, conceals = {}, groups = {} }
+        line = { hidden = false, conceals = {}, groups = {}, inserts = {} }
     end
     return line
 end
@@ -105,6 +136,7 @@ end
 ---Cached row level implementation of vim.treesitter.get_captures_at_pos
 ---@private
 function Highlights:compute()
+    self:extmarks()
     if not vim.treesitter.highlighter.active[self.buf] then
         return
     end
@@ -115,6 +147,30 @@ function Highlights:compute()
     parser:for_each_tree(function(tree, language_tree)
         self:tree(language_tree:lang(), tree:root())
     end)
+end
+
+---@private
+function Highlights:extmarks()
+    local ns = require('render-markdown.core.ui').ns
+    for _, range in ipairs(self.view:rows()) do
+        for _, mark in ipairs(foreign.get(self.buf, ns, range)) do
+            if mark.conceal then
+                self:add(mark.row, {
+                    conceal = {
+                        mark.col,
+                        mark.end_col,
+                        replacement = mark.conceal,
+                        blocks = 1,
+                    },
+                })
+            end
+            if mark.line then
+                self:add(mark.row, {
+                    insert = { col = mark.col, line = mark.line },
+                })
+            end
+        end
+    end
 end
 
 ---@private

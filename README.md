@@ -1004,6 +1004,12 @@ require('render-markdown').setup({
         -- Mapping from treesitter language to user defined handlers.
         -- @see [Custom Handlers](doc/custom-handlers.md)
     },
+    -- Takes buffer as input, returns the rows another plugin wants drawn below its inline virtual
+    -- text, i.e. an image taller than one row. Each value is { row, col, lines }: the 0-indexed
+    -- position of the inline virtual text and one virtual text line for each row below it.
+    inline_rows = function()
+        return {}
+    end,
     yaml = {
         -- Turn on / off all yaml rendering.
         enabled = true,

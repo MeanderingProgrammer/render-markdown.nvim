@@ -34,6 +34,7 @@ function Render:run()
         local lines = nil ---@type render.md.mark.Line[]?
         if self.data.layout.wrap and not self:row_fits(row) then
             lines = self:wrapped_row(row)
+            self.context.rows[row.node.start_row] = nil
         else
             self:row(row)
         end
@@ -87,6 +88,9 @@ end
 ---@param row render.md.table.Row
 ---@return boolean
 function Render:row_fits(row)
+    if self.context.rows[row.node.start_row] then
+        return false
+    end
     local added = self.context.inline:width(row.node)
     for i, cell in ipairs(row.cells) do
         local col = self.data.cols[i]

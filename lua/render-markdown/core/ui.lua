@@ -1,6 +1,7 @@
 local Context = require('render-markdown.request.context')
 local compat = require('render-markdown.lib.compat')
 local env = require('render-markdown.lib.env')
+local foreign = require('render-markdown.lib.foreign')
 local iter = require('render-markdown.lib.iter')
 local log = require('render-markdown.core.log')
 local state = require('render-markdown.state')
@@ -50,6 +51,7 @@ end
 ---@field private decorator render.md.Decorator
 ---@field private config render.md.buf.Config
 ---@field private mode string
+---@field private signature? string
 local Updater = {}
 Updater.__index = Updater
 
@@ -84,9 +86,21 @@ end
 ---@return boolean
 function Updater:changed()
     -- force or buffer has changed or we have not handled the visible range yet
+    -- or another plugin changed what a visible row shows
     return self.force
-        or self.decorator:changed()
+        or self.decorator:changed(self:foreign())
         or not Context.contains(self.buf, self.win)
+end
+
+---@private
+---@return string
+function Updater:foreign()
+    if not self.signature then
+        local range = env.range(self.buf, self.win, 10)
+        local marks = foreign.get(self.buf, M.ns, range)
+        self.signature = foreign.signature(marks, foreign.rows(self.buf))
+    end
+    return self.signature
 end
 
 ---@private
@@ -129,7 +143,7 @@ function Updater:render()
             end
             local initial = self.decorator:initial()
             self:clear()
-            self.decorator:set(extmarks)
+            self.decorator:set(extmarks, self:foreign())
             if initial then
                 compat.fix_lsp_window(self.buf, self.win, extmarks)
                 state.on.initial({ buf = self.buf, win = self.win })

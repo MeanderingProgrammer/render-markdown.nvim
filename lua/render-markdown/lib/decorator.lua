@@ -8,6 +8,8 @@ local replacements = require('render-markdown.lib.replacements')
 ---@field private marks render.md.Extmark[]
 ---@field private generated render.md.Extmark[]
 ---@field private tick integer?
+---@field private foreign string?
+---@field private pending? fun() latest update held back by the debounce
 ---@field n integer
 local Decorator = {}
 Decorator.__index = Decorator
@@ -30,9 +32,10 @@ function Decorator:initial()
     return self.tick == nil
 end
 
+---@param foreign string other plugins' marks on the visible rows
 ---@return boolean
-function Decorator:changed()
-    return self.tick ~= self:get_tick()
+function Decorator:changed(foreign)
+    return self.tick ~= self:get_tick() or self.foreign ~= foreign
 end
 
 ---@return render.md.Extmark[]
@@ -44,9 +47,11 @@ function Decorator:get()
 end
 
 ---@param marks render.md.Extmark[]
-function Decorator:set(marks)
+---@param foreign string
+function Decorator:set(marks, foreign)
     self.marks = marks
     self.tick = self:get_tick()
+    self.foreign = foreign
     self.n = self.n + 1
 end
 
@@ -99,10 +104,18 @@ function Decorator:schedule(debounce, ms, callback)
         vim.schedule(callback)
         return
     end
-    if not self.timer:is_active() then
+    if self.timer:is_active() then
+        self.pending = callback
+    else
         vim.schedule(callback)
     end
-    self.timer:start(ms, 0, function() end)
+    self.timer:start(ms, 0, function()
+        local pending = self.pending
+        self.pending = nil
+        if pending then
+            vim.schedule(pending)
+        end
+    end)
 end
 
 ---@private

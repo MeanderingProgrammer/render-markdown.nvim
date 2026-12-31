@@ -27,6 +27,7 @@ function M.setup(config)
     M.on = config.on
     M.completions = config.completions
     M.custom_handlers = config.custom_handlers
+    M.inline_rows = config.inline_rows
 
     -- reset cache
     M.cache = {}
@@ -106,6 +107,7 @@ function M.validate()
             completions = settings.completions.schema(),
             overrides = settings.overrides.schema(),
             custom_handlers = settings.handlers.schema(),
+            inline_rows = { type = 'function' },
         })
     )
 end

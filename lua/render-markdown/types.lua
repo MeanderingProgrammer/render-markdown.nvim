@@ -42,6 +42,7 @@
 ---@field on? render.md.on.UserConfig
 ---@field completions? render.md.completions.UserConfig
 ---@field custom_handlers? table<string, render.md.Handler>
+---@field inline_rows? fun(buf: integer): render.md.foreign.Rows[]
 
 ---@class (exact) render.md.anti.conceal.UserConfig
 ---@field enabled? boolean

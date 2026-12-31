@@ -43,6 +43,11 @@ function View:contains(win)
     return false
 end
 
+---@return render.md.Range[]
+function View:rows()
+    return self.ranges
+end
+
 ---@param node TSNode
 ---@return boolean
 function View:overlaps(node)

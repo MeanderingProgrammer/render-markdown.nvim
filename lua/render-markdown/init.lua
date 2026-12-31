@@ -45,6 +45,7 @@ local M = {}
 ---@field on render.md.on.Config
 ---@field completions render.md.completions.Config
 ---@field custom_handlers table<string, render.md.Handler>
+---@field inline_rows fun(buf: integer): render.md.foreign.Rows[]
 
 ---@private
 ---@type boolean
@@ -117,6 +118,12 @@ M.default = {
     win_options = settings.win_options.default,
     overrides = settings.overrides.default,
     custom_handlers = settings.handlers.default,
+    -- Takes buffer as input, returns the rows another plugin wants drawn below its inline virtual
+    -- text, i.e. an image taller than one row. Each value is { row, col, lines }: the 0-indexed
+    -- position of the inline virtual text and one virtual text line for each row below it.
+    inline_rows = function()
+        return {}
+    end,
     yaml = settings.yaml.default,
 }
 

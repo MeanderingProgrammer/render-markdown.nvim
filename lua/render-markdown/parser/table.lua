@@ -43,6 +43,7 @@ local str = require('render-markdown.lib.str')
 ---@field text string
 ---@field highlight render.md.mark.Hl
 ---@field width integer
+---@field below? render.md.mark.Text[] the same cell on the rows below
 
 ---@class render.md.parser.Table
 ---@field private context render.md.request.Context
@@ -178,14 +179,16 @@ function Parser:parse(root, marks)
                 local node = cell.node
                 local left = str.spaces('start', node.text)
                 local right = str.spaces('end', node.text)
-                local line = display.line(self.context, {
+                ---@type render.md.node.Body
+                local body = {
                     start_row = node.start_row,
                     end_row = node.end_row,
                     start_col = node.start_col + left,
                     end_col = node.end_col - right,
                     text = node.text:sub(left + 1, #node.text - right),
-                })
-                cell.units = Parser.units(line)
+                }
+                cell.units = Parser.units(display.line(self.context, body))
+                self:below(cell.units, body)
 
                 local width, smallest = Parser.measure(cell.units)
                 desired[i] = math.max(desired[i], 2 * padding + width)
@@ -335,6 +338,32 @@ function Parser.units(line)
     return result
 end
 
+---Hang the rows of a tall inline image below the units of its first row.
+---@private
+---@param units render.md.table.Unit[]
+---@param body render.md.node.Body
+function Parser:below(units, body)
+    for _, item in ipairs(self.context.rows[body.start_row] or {}) do
+        if item.col >= body.start_col and item.col < body.end_col then
+            local first = 1
+            local before = display.width(self.context, body, item.col)
+            while first <= #units and before > 0 do
+                before = before - units[first].width
+                first = first + 1
+            end
+            for depth, line in ipairs(item.lines) do
+                for i, unit in ipairs(Parser.units(line)) do
+                    local above = units[first + i - 1]
+                    if above then
+                        above.below = above.below or {}
+                        above.below[depth] = { unit.text, unit.highlight }
+                    end
+                end
+            end
+        end
+    end
+end
+
 ---@param units render.md.table.Unit[]
 ---@return integer, integer
 function Parser.measure(units)
@@ -430,17 +459,29 @@ function Parser.wrap(units, width)
             last = space - 1
             next_unit = space + 1
         end
-        local line = {} ---@type render.md.mark.Line
+        local depth = 0
         for i = first, last do
-            local unit = units[i]
-            local previous = line[#line]
-            if previous and vim.deep_equal(previous[2], unit.highlight) then
-                previous[1] = previous[1] .. unit.text
-            else
-                line[#line + 1] = { unit.text, unit.highlight }
-            end
+            depth = math.max(depth, #(units[i].below or {}))
         end
-        result[#result + 1] = line
+        for level = 0, depth do
+            local line = {} ---@type render.md.mark.Line
+            for i = first, last do
+                local unit = units[i]
+                local text, highlight = unit.text, unit.highlight
+                if level > 0 then
+                    local below = (unit.below or {})[level]
+                    text = below and below[1] or str.pad(unit.width)
+                    highlight = below and below[2] or ''
+                end
+                local previous = line[#line]
+                if previous and vim.deep_equal(previous[2], highlight) then
+                    previous[1] = previous[1] .. text
+                else
+                    line[#line + 1] = { text, highlight }
+                end
+            end
+            result[#result + 1] = line
+        end
         first = next_unit
         while first <= #units and str.whitespace(units[first].text) do
             first = first + 1 ---@type integer
