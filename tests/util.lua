@@ -176,7 +176,7 @@ function M.quote(highlight)
 end
 
 ---@param spaces integer
----@param opts? { priority?: integer|false, highlight?: string, combine?: boolean }
+---@param opts? { priority?: integer|false, combine?: boolean }
 ---@return vim.api.keyset.set_extmark
 function M.padding(spaces, opts)
     opts = opts or {}
@@ -184,7 +184,7 @@ function M.padding(spaces, opts)
     return {
         priority = opts.priority or (opts.priority ~= false and 100 or nil),
         hl_mode = opts.combine and 'combine' or nil,
-        virt_text = { { (' '):rep(spaces), opts.highlight or 'RmPadding' } },
+        virt_text = { { (' '):rep(spaces), 'RmPadding' } },
         virt_text_pos = 'inline',
     }
 end
@@ -364,10 +364,13 @@ end
 ---@param spaces integer
 ---@return vim.api.keyset.set_extmark
 function M.code.padding(kind, spaces)
-    return M.padding(spaces, {
-        priority = kind == 'inline' and 0 or nil,
-        highlight = kind == 'inline' and 'RmCodeInline' or 'RmCode',
-    })
+    local highlight = kind == 'inline' and 'RmCodeInline' or 'RmCode'
+    ---@type vim.api.keyset.set_extmark
+    return {
+        priority = 100,
+        virt_text = { { (' '):rep(spaces), highlight } },
+        virt_text_pos = 'inline',
+    }
 end
 
 ---@class render.md.test.Table

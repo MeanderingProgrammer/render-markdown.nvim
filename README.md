@@ -522,6 +522,8 @@ require('render-markdown').setup({
         inline_pad = 0,
         -- Priority to assign to code background highlight.
         priority = 140,
+        -- Priority to assign to code padding.
+        padding_priority = 100,
         -- Highlight for code blocks.
         highlight = 'RenderMarkdownCode',
         -- Highlight for code info section, after the language.
@@ -1248,6 +1250,8 @@ require('render-markdown').setup({
         inline_pad = 0,
         -- Priority to assign to code background highlight.
         priority = 140,
+        -- Priority to assign to code padding.
+        padding_priority = 100,
         -- Highlight for code blocks.
         highlight = 'RenderMarkdownCode',
         -- Highlight for code info section, after the language.

@@ -407,6 +407,7 @@ M.code = {}
 ---@field inline_right string
 ---@field inline_pad integer
 ---@field priority integer
+---@field padding_priority integer
 ---@field highlight string
 ---@field highlight_info string
 ---@field highlight_language? string
@@ -523,6 +524,8 @@ M.code.default = {
     inline_pad = 0,
     -- Priority to assign to code background highlight.
     priority = 140,
+    -- Priority to assign to code padding.
+    padding_priority = 100,
     -- Highlight for code blocks.
     highlight = 'RenderMarkdownCode',
     -- Highlight for code info section, after the language.
@@ -579,6 +582,7 @@ function M.code.schema()
         inline_right = { type = 'string' },
         inline_pad = { type = 'number' },
         priority = { type = 'number' },
+        padding_priority = { type = 'number' },
         highlight = { type = 'string' },
         highlight_info = { type = 'string' },
         highlight_language = { optional = true, type = 'string' },

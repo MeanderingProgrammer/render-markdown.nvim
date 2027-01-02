@@ -285,7 +285,7 @@ function Render:padding(background)
         end
         if not line:empty() then
             self.marks:add(self.config, false, row, col, {
-                priority = 100,
+                priority = self.config.padding_priority,
                 virt_text = line:get(),
                 virt_text_pos = 'inline',
             })

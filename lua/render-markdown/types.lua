@@ -121,6 +121,7 @@
 ---@field inline_right? string
 ---@field inline_pad? integer
 ---@field priority? integer
+---@field padding_priority? integer
 ---@field highlight? string
 ---@field highlight_info? string
 ---@field highlight_language? string
