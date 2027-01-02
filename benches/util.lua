@@ -9,6 +9,7 @@ function M.setup(file)
     return M.time(function()
         require('render-markdown').setup({
             debounce = 0,
+            log_runtime = true,
             change_events = { 'TextChanged' },
         })
         vim.cmd('e ' .. file)
@@ -37,11 +38,13 @@ end
 ---@param callback fun()
 ---@return number
 function M.time(callback)
+    local log = require('render-markdown.core.log')
+    log.runtimes = {}
     callback()
-    local start_time = vim.uv.hrtime()
     vim.wait(0)
-    local end_time = vim.uv.hrtime()
-    return (end_time - start_time) / 1e+6
+    local updating = assert(log.runtimes.update, 'no update recorded')
+    local parsing = log.runtimes.parse or 0
+    return updating - parsing
 end
 
 ---@param actual number

@@ -22,6 +22,9 @@ local Level = {
 ---@field private entries render.md.log.Entry[]
 local M = {}
 
+---@type table<string, number>
+M.runtimes = {}
+
 ---called from plugin directory
 function M.init()
     -- typically resolves to ~/.local/state/nvim/render-markdown.log
@@ -42,19 +45,19 @@ end
 ---@param callback fun()
 ---@return fun()
 function M.runtime(name, callback)
-    if state.log_runtime then
-        return function()
-            local compat = require('render-markdown.lib.compat')
-            local start_time = compat.uv.hrtime()
-            callback()
-            local end_time = compat.uv.hrtime()
-            local elapsed = (end_time - start_time) / 1e+6
-            assert(elapsed < 10000, 'invalid elapsed time')
-            -- selene: allow(deprecated)
-            vim.print(('%8s : %6.1f ms'):format(name:upper(), elapsed))
-        end
-    else
+    if not state.log_runtime then
         return callback
+    end
+    return function()
+        local compat = require('render-markdown.lib.compat')
+        local start_time = compat.uv.hrtime()
+        callback()
+        local end_time = compat.uv.hrtime()
+        local elapsed = (end_time - start_time) / 1e+6
+        assert(elapsed < 10000, 'invalid elapsed time')
+        -- selene: allow(deprecated)
+        vim.print(('%8s : %6.1f ms'):format(name:upper(), elapsed))
+        M.runtimes[name] = (M.runtimes[name] or 0) + elapsed
     end
 end
 

@@ -58,9 +58,11 @@ end
 ---@param parser vim.treesitter.LanguageTree
 ---@param callback fun()
 function View:parse(parser, callback)
-    for _, range in ipairs(self.ranges) do
-        parser:parse(range)
-    end
+    log.runtime('parse', function()
+        for _, range in ipairs(self.ranges) do
+            parser:parse(range)
+        end
+    end)()
     callback()
 end
 
