@@ -1,24 +1,21 @@
 # Limitations
 
-## Concealed text keeps unnecessary line breaks
+## Accounting For Other Plugins When Rendering
 
-[ISSUE #82](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/82)
+[ISSUE #723](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/723)
 
-When text is concealed and line wrapping is enabled the place where the line break
-happens will always remain the same. This means even if enough text is concealed
-to avoid the need for line wrapping that will not "free up" any lines.
+Any calculations made by this plugin when rendering any text in any location take
+into account only builtin treesitter highlighting. This means this plugin will account
+for treesitter concealing text and transferring highlights as needed. However it
+will ignore essentially everything else, including (but not limited to) extmarks
+added by other plugins and LSP inlay hints.
 
-This problem manifests in many different ways and is particularly impactful when
-rendering tables with links. The result will often be what appear like random line
-breaks, and overall "ugly" results.
+Any solution to this ends up being very fragile on the order of updates, which is
+not something I want to to offer a halfway solution for that happens to work for
+some people some of the time.
 
-This problem stems from how neovim handles character-level concealment and line
-wrapping. Concealing more characters cannot remove those screen lines.
-Worse yet the issue seems incredibly complicated and unlikely to be solved any time
-soon [ISSUE #14409](https://github.com/neovim/neovim/issues/14409).
-
-For tables `pipe_table.wrap = true` provides an alternative on Neovim 0.11+ by
-completely replacing the lines with virtual lines.
+If this is critical to your workflow I would suggest playing around with previews
+`:RenderMarkdown preview`, which renders in a separate buffer to the one being edited.
 
 ## `block` Width Removes Column Features
 
@@ -165,6 +162,28 @@ Due to this the events this plugin relies on to attach to and render buffers
 do not get triggered.
 
 # Resolved Limitations
+
+## Concealed text keeps unnecessary line breaks
+
+Should no longer be an issue when using neovim >= `0.13.0`.
+
+[ISSUE #82](https://github.com/MeanderingProgrammer/render-markdown.nvim/issues/82)
+
+When text is concealed and line wrapping is enabled the place where the line break
+happens will always remain the same. This means even if enough text is concealed
+to avoid the need for line wrapping that will not "free up" any lines.
+
+This problem manifests in many different ways and is particularly impactful when
+rendering tables with links. The result will often be what appear like random line
+breaks, and overall "ugly" results.
+
+This problem stems from how neovim handles character-level concealment and line
+wrapping. Concealing more characters cannot remove those screen lines.
+Worse yet the issue seems incredibly complicated and unlikely to be solved any time
+soon [ISSUE #14409](https://github.com/neovim/neovim/issues/14409).
+
+For tables `pipe_table.wrap = true` provides an alternative on Neovim 0.11+ by
+completely replacing the lines with virtual lines.
 
 ## Telescope Opening File
 
