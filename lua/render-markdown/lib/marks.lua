@@ -12,6 +12,7 @@ local log = require('render-markdown.core.log')
 ---@alias render.md.mark.Conceal boolean|render.md.Element
 
 ---@class render.md.mark.Opts: vim.api.keyset.set_extmark
+---@field conceal? string
 ---@field virt_text? render.md.mark.Line
 ---@field virt_lines? render.md.mark.Line[]
 

@@ -133,19 +133,23 @@ function Highlights:tree(language, root)
     end
     self.view:query(root, query, function(id, node, data)
         local row, start_col, _, end_col = Highlights.range(id, data, node)
+
         if data.conceal_lines then
             self:add(row, { hidden = true })
         end
-        if data.conceal then
+
+        local conceal = data.conceal
+        if conceal then
             self:add(row, {
                 conceal = {
                     start_col,
                     end_col,
-                    replacement = data.conceal,
+                    replacement = type(conceal) == 'string' and conceal or '',
                     blocks = 1,
                 },
             })
         end
+
         self:add(row, {
             group = {
                 start_col,

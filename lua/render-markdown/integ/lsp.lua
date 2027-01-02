@@ -16,44 +16,43 @@ end
 
 ---@private
 ---@param dispatchers vim.lsp.rpc.Dispatchers
----@return vim.lsp.rpc.PublicClient
+---@return vim.lsp.rpc.Client
 function M.server(dispatchers)
-    local id = 0
     local closing = false
+    local request_id = 0
 
-    ---@type vim.lsp.rpc.PublicClient
-    return {
-        request = function(method, params, callback)
-            id = id + 1
-            if method == 'initialize' then
-                callback(nil, {
-                    capabilities = {
-                        completionProvider = {
-                            triggerCharacters = source.trigger_characters(),
-                        },
+    local client = {} ---@cast client vim.lsp.rpc.Client
+    function client.request(method, params, callback)
+        request_id = request_id + 1
+        if method == 'initialize' then
+            callback(nil, {
+                capabilities = {
+                    completionProvider = {
+                        triggerCharacters = source.trigger_characters(),
                     },
-                }, id)
-            elseif method == 'textDocument/completion' then
-                callback(nil, M.completions(params), id)
-            elseif method == 'shutdown' then
-                callback(nil, nil, id)
-            end
-            return true, id
-        end,
-        notify = function(method)
-            if method == 'exit' then
-                -- code 0 (success), signal 15 (SIGTERM)
-                dispatchers.on_exit(0, 15)
-            end
-            return true
-        end,
-        is_closing = function()
-            return closing
-        end,
-        terminate = function()
-            closing = true
-        end,
-    }
+                },
+            }, request_id)
+        elseif method == 'textDocument/completion' then
+            callback(nil, M.completions(params), request_id)
+        elseif method == 'shutdown' then
+            callback(nil, nil, request_id)
+        end
+        return true, request_id
+    end
+    function client.notify(method)
+        if method == 'exit' then
+            -- code 0 (success), signal 15 (SIGTERM)
+            dispatchers.on_exit(0, 15)
+        end
+        return true
+    end
+    function client.is_closing()
+        return closing
+    end
+    function client.terminate()
+        closing = true
+    end
+    return client
 end
 
 ---@private

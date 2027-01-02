@@ -35,13 +35,13 @@ function M.fix_lsp_window(buf, win, extmarks)
         end
     end
     if height < vim.api.nvim_win_get_height(win) then
-        vim.api.nvim_win_set_height(win, height)
+        vim.api.nvim_win_set_config(win, { height = height })
     end
 
     -- disable line wrapping if it is not needed to contain the text
-    local width = 0 ---@type integer
+    local width = 0
     for _, line in ipairs(vim.api.nvim_buf_get_lines(buf, 0, -1, false)) do
-        width = math.max(width, str.width(line))
+        width = math.max(width, str.width(line)) ---@type integer
     end
     if width <= vim.api.nvim_win_get_width(win) then
         env.win.set(win, 'wrap', false)

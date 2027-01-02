@@ -71,26 +71,27 @@ function Mark:__tostring()
     lines[#lines + 1] = ('replace: %s'):format(Mark.lines(self.replace))
 
     ---@param name string
-    ---@param f fun(value: any): string
+    ---@param f? fun(value: any): string
     local function add(name, f)
         local value = self.opts[name] ---@type any
         if value ~= nil then
-            lines[#lines + 1] = ('  %s: %s'):format(name, f(value))
+            local text = f and f(value) or vim.inspect(value)
+            lines[#lines + 1] = ('  %s: %s'):format(name, text)
         end
     end
 
-    add('conceal', vim.inspect)
-    add('conceal_lines', vim.inspect)
+    add('conceal')
+    add('conceal_lines')
     add('sign_text', Mark.text)
     add('sign_hl_group', Mark.highlight)
     add('virt_text', Mark.line)
     add('virt_text_pos', tostring)
-    add('virt_text_win_col', vim.inspect)
-    add('virt_text_repeat_linebreak', vim.inspect)
+    add('virt_text_win_col')
+    add('virt_text_repeat_linebreak')
     add('virt_lines', Mark.lines)
-    add('virt_lines_above', vim.inspect)
+    add('virt_lines_above')
     add('hl_group', Mark.highlight)
-    add('hl_eol', vim.inspect)
+    add('hl_eol')
     add('hl_mode', tostring)
     add('priority', tostring)
     return table.concat(lines, '\n')

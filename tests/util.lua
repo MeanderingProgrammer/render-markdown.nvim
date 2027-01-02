@@ -391,12 +391,11 @@ end
 function M.table.border(virtual, above, ...)
     local chars = above and { '┌', '┬', '┐' } or { '└', '┴', '┘' }
     local highlight = above and 'RmTableHead' or 'RmTableRow'
-    local inner = vim.iter({ ... })
-        :map(function(length)
-            return ('─'):rep(length)
-        end)
-        :join(chars[2])
-    local text = chars[1] .. inner .. chars[3]
+    local parts = {} ---@type string[]
+    for i, length in ipairs({ ... }) do
+        parts[i] = ('─'):rep(length)
+    end
+    local text = chars[1] .. table.concat(parts, chars[2]) .. chars[3]
     if virtual then
         ---@type vim.api.keyset.set_extmark
         return {
@@ -416,16 +415,16 @@ end
 ---@param ... integer[]
 ---@return vim.api.keyset.set_extmark
 function M.table.delimiter(padding, ...)
-    local inner = vim.iter({ ... })
-        :map(function(widths)
-            return vim.iter(widths)
-                :map(function(amount)
-                    return amount == 1 and '━' or ('─'):rep(amount)
-                end)
-                :join('')
-        end)
-        :join('┼')
-    local line = { { '├' .. inner .. '┤', 'RmTableHead' } }
+    local columns = {} ---@type string[]
+    for i, widths in ipairs({ ... }) do
+        local parts = {} ---@type string[]
+        for j, amount in ipairs(widths) do
+            parts[j] = amount == 1 and '━' or ('─'):rep(amount)
+        end
+        columns[i] = table.concat(parts)
+    end
+    local text = '├' .. table.concat(columns, '┼') .. '┤'
+    local line = { { text, 'RmTableHead' } }
     if padding > 0 then
         line[#line + 1] = { (' '):rep(padding), 'RmPadding' }
     end
