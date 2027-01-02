@@ -21,6 +21,9 @@ function Render:setup()
     if self.node:descendant('shortcut_link') then
         return false
     end
+    if self.node:parent({ 'link_text', 'image_description' }) then
+        return false
+    end
     local icon = { self.config.hyperlink, self.config.highlight } ---@type render.md.mark.Text
     local title = nil ---@type render.md.Node?
     local autolink = false

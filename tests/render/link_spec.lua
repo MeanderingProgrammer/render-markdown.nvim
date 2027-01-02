@@ -52,4 +52,21 @@ describe('link', function()
         marks:add(0, 0, util.link('youtube'))
         util.assert_view(marks, { '󰗃 Youtube Link' })
     end)
+
+    it('nested link in description', function()
+        util.setup.text({
+            '[![CI](https://github.com)](https://github.com)',
+            '![![CI](https://github.com)](https://github.com)',
+            '![[CI](https://github.com)](https://github.com)',
+        })
+        local marks = util.marks()
+        marks:add(0, 0, util.link('git'))
+        marks:add(1, 0, util.link('git'))
+        marks:add(2, 0, util.link('git'))
+        util.assert_view(marks, {
+            '󰊤 CI',
+            '󰊤 CI',
+            '󰊤 CI',
+        })
+    end)
 end)

@@ -1,4 +1,5 @@
 local iter = require('render-markdown.lib.iter')
+local list = require('render-markdown.lib.list')
 local str = require('render-markdown.lib.str')
 
 ---@enum render.md.node.Position
@@ -123,12 +124,13 @@ function Node:level_in(target)
     return level, root and self:create(root)
 end
 
----@param target string
+---@param target string|string[]
 ---@return render.md.Node?
 function Node:parent(target)
     local node = self.node:parent()
+    local targets = list.ensure(target)
     while node do
-        if node:type() == target then
+        if vim.tbl_contains(targets, node:type()) then
             return self:create(node)
         end
         node = node:parent()
