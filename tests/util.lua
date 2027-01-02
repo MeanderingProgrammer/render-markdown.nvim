@@ -192,12 +192,13 @@ end
 ---@class render.md.test.Indent
 M.indent = {}
 
+---@param level integer
 ---@param lengths integer[]
 ---@return vim.api.keyset.set_extmark
-function M.indent.inline(lengths)
+function M.indent.inline(level, lengths)
     ---@type vim.api.keyset.set_extmark
     return {
-        priority = 0,
+        priority = level,
         virt_text = M.indent.line(lengths),
         virt_text_pos = 'inline',
     }

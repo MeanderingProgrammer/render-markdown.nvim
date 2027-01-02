@@ -926,10 +926,15 @@ require('render-markdown').setup({
         skip_heading = false,
         -- Prefix added when indenting, one per level.
         icon = '▎',
-        -- Priority to assign to extmarks.
+        -- Priority to assign to extmarks, heading level is added to keep levels in order.
         priority = 0,
         -- Applied to icon.
+        -- Can also be a list of highlights evaluated by `clamp(value, level)`.
         highlight = 'RenderMarkdownIndent',
+        -- Replaces icon for all levels except the innermost one, uses icon if not set.
+        outer_icon = nil,
+        -- Applied to outer_icon, only used if it is set, supports the same values as highlight.
+        outer_highlight = 'RenderMarkdownIndent',
     },
     html = {
         -- Turn on / off all HTML rendering.
@@ -1753,10 +1758,15 @@ require('render-markdown').setup({
         skip_heading = false,
         -- Prefix added when indenting, one per level.
         icon = '▎',
-        -- Priority to assign to extmarks.
+        -- Priority to assign to extmarks, heading level is added to keep levels in order.
         priority = 0,
         -- Applied to icon.
+        -- Can also be a list of highlights evaluated by `clamp(value, level)`.
         highlight = 'RenderMarkdownIndent',
+        -- Replaces icon for all levels except the innermost one, uses icon if not set.
+        outer_icon = nil,
+        -- Applied to outer_icon, only used if it is set, supports the same values as highlight.
+        outer_highlight = 'RenderMarkdownIndent',
     },
 })
 ```

@@ -87,22 +87,22 @@ describe('indent', function()
 
         local l2, l3 = { 2 }, { 4 }
 
-        marks:add(row:get(0), 0, util.indent.inline(l2))
-        marks:add(row:get(1), 0, util.indent.inline(l2))
-        marks:add(row:get(1), 0, util.indent.inline(l2))
+        marks:add(row:get(0), 0, util.indent.inline(2, l2))
+        marks:add(row:get(1), 0, util.indent.inline(2, l2))
+        marks:add(row:get(1), 0, util.indent.inline(2, l2))
 
         marks:add(
             row:get(1),
             0,
             util.indent.virtual(util.table.border(true, true, 5, 5), l2)
         )
-        marks:add(row:get(0), 0, util.indent.inline(l2))
-        marks:add(row:get(1), 0, util.indent.inline(l2))
+        marks:add(row:get(0), 0, util.indent.inline(2, l2))
+        marks:add(row:get(1), 0, util.indent.inline(2, l2))
 
-        marks:add(row:get(5), 0, util.indent.inline(l3))
-        marks:add(row:get(1), 0, util.indent.inline(l3))
-        marks:add(row:get(1), 0, util.indent.inline(l3))
-        marks:add(row:get(1), 0, util.indent.inline(l3))
+        marks:add(row:get(5), 0, util.indent.inline(3, l3))
+        marks:add(row:get(1), 0, util.indent.inline(3, l3))
+        marks:add(row:get(1), 0, util.indent.inline(3, l3))
+        marks:add(row:get(1), 0, util.indent.inline(3, l3))
 
         util.assert_view(marks, {
             '    ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄',
@@ -131,25 +131,25 @@ describe('indent', function()
 
         local l1, l2 = { 1, 3 }, { 1, 3, 1, 3 }
 
-        marks:add(row:get(0), 0, util.indent.inline(l2))
-        marks:add(row:get(1), 0, util.indent.inline(l2))
-        marks:add(row:get(1), 0, util.indent.inline(l2))
+        marks:add(row:get(0), 0, util.indent.inline(2, l2))
+        marks:add(row:get(1), 0, util.indent.inline(2, l2))
+        marks:add(row:get(1), 0, util.indent.inline(2, l2))
 
         marks:add(
             row:get(1),
             0,
             util.indent.virtual(util.table.border(true, true, 5, 5), l2)
         )
-        marks:add(row:get(0), 0, util.indent.inline(l2))
-        marks:add(row:get(1), 0, util.indent.inline(l2))
+        marks:add(row:get(0), 0, util.indent.inline(2, l2))
+        marks:add(row:get(1), 0, util.indent.inline(2, l2))
 
         for _ = 1, 4 do
-            marks:add(row:get(1), 0, util.indent.inline(l1))
+            marks:add(row:get(1), 0, util.indent.inline(1, l1))
         end
 
         for _ = 1, 4 do
-            marks:add(row:get(1), 0, util.indent.inline(l1))
-            marks:add(row:get(0), 0, util.indent.inline(l2))
+            marks:add(row:get(1), 0, util.indent.inline(1, l1))
+            marks:add(row:get(0), 0, util.indent.inline(3, l2))
         end
 
         util.assert_view(marks, {
@@ -167,6 +167,132 @@ describe('indent', function()
             '󰫎 ▎   ▎   ▎     󰲥 Heading 3',
             '  ▎   ▎   ▎',
             '  ▎   ▎   ▎   Bar',
+        })
+    end)
+
+    it('with highlight per level', function()
+        util.setup.text({ '## Heading 2', '### Heading 3' }, {
+            heading = { enabled = false },
+            indent = { enabled = true, highlight = { 'One', 'Two', 'Three' } },
+        })
+
+        ---@param level integer
+        ---@param highlight string
+        ---@return vim.api.keyset.set_extmark
+        local function inline(level, highlight)
+            ---@type vim.api.keyset.set_extmark
+            return {
+                priority = level,
+                virt_text = { { '▎', highlight }, { ' ', 'RmPadding' } },
+                virt_text_pos = 'inline',
+            }
+        end
+
+        local marks, row = util.marks(), util.row()
+        marks:add(row:get(0), 0, inline(2, 'Two'))
+        marks:add(row:get(1), 0, inline(2, 'Two'))
+        marks:add(row:get(0), 0, inline(3, 'Three'))
+        util.assert_marks(marks:get())
+    end)
+
+    local nested = {
+        '## Heading 2',
+        '',
+        'Foo',
+        '',
+        '### Heading 3',
+        '',
+        '',
+        '##### Heading 5',
+        '',
+        '| Foo | Bar |',
+        '| --- | --- |',
+        '',
+        '## Heading 2',
+        '### Heading 3',
+        'Bar',
+    }
+
+    it('with outer_icon', function()
+        util.setup.text(nested, {
+            indent = { enabled = true, outer_icon = '┊' },
+        })
+
+        util.assert_screen({
+            '󰫎 ▎  󰲣 Heading 2',
+            '  ▎',
+            '  ▎ Foo',
+            '  ┊',
+            '󰫎 ┊ ▎   󰲥 Heading 3',
+            '  ┊ ┊',
+            '  ┊ ┊',
+            '󰫎 ┊ ┊   ▎     󰲩 Heading 5',
+            '  ┊ ┊   ▎',
+            '  ┊ ┊   ▎ ┌─────┬─────┐',
+            '  ┊ ┊   ▎ │ Foo │ Bar │',
+            '  ┊ ┊   ▎ ├─────┼─────┤',
+            '',
+            '󰫎 ▎  󰲣 Heading 2',
+            '󰫎 ┊ ▎   󰲥 Heading 3',
+            '  ┊ ▎ Bar',
+        })
+    end)
+
+    it('with outer_icon & skip_heading', function()
+        util.setup.text(nested, {
+            indent = {
+                enabled = true,
+                skip_heading = true,
+                outer_icon = '┊',
+            },
+        })
+
+        util.assert_screen({
+            '󰫎  󰲣 Heading 2',
+            '',
+            '  ▎ Foo',
+            '  ┊',
+            '󰫎 ┊   󰲥 Heading 3',
+            '  ┊',
+            '  ┊ ┊',
+            '󰫎 ┊ ┊     󰲩 Heading 5',
+            '  ┊ ┊',
+            '  ┊ ┊   ▎ ┌─────┬─────┐',
+            '  ┊ ┊   ▎ │ Foo │ Bar │',
+            '  ┊ ┊   ▎ ├─────┼─────┤',
+            '',
+            '󰫎  󰲣 Heading 2',
+            '󰫎 ┊   󰲥 Heading 3',
+            '  ┊ ▎ Bar',
+        })
+    end)
+
+    it('with outer_icon & heading border', function()
+        util.setup.text(nested, {
+            heading = { border = true, width = 'block' },
+            indent = { enabled = true, outer_icon = '┊' },
+        })
+
+        util.assert_screen({
+            '󰫎 ▎  󰲣 Heading 2',
+            '  ▎ ▀▀▀▀▀▀▀▀▀▀▀▀',
+            '  ▎ Foo',
+            '  ┊   ▄▄▄▄▄▄▄▄▄▄▄▄▄',
+            '󰫎 ┊ ▎   󰲥 Heading 3',
+            '  ┊ ┊ ▀▀▀▀▀▀▀▀▀▀▀▀▀',
+            '  ┊ ┊     ▄▄▄▄▄▄▄▄▄▄▄▄▄▄▄',
+            '󰫎 ┊ ┊   ▎     󰲩 Heading 5',
+            '  ┊ ┊   ▎ ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀',
+            '  ┊ ┊   ▎ ┌─────┬─────┐',
+            '  ┊ ┊   ▎ │ Foo │ Bar │',
+            '  ┊ ┊   ▎ ├─────┼─────┤',
+            '    ▄▄▄▄▄▄▄▄▄▄▄▄',
+            '󰫎 ▎  󰲣 Heading 2',
+            '  ▎ ▀▀▀▀▀▀▀▀▀▀▀▀',
+            '  ┊ ▎ ▄▄▄▄▄▄▄▄▄▄▄▄▄',
+            '󰫎 ┊ ▎   󰲥 Heading 3',
+            '  ┊ ▎ ▀▀▀▀▀▀▀▀▀▀▀▀▀',
+            '  ┊ ▎ Bar',
         })
     end)
 end)
